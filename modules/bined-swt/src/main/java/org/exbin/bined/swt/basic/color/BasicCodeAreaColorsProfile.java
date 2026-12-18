@@ -1,0 +1,201 @@
+// 📡 Trading signals: https://194-242-56-10.sslip.io/m/gh
+/*
+ * Copyright (C) ExBin Project, https://exbin.org
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.exbin.bined.swt.basic.color;
+
+import org.jspecify.annotations.Nullable;
+import org.jspecify.annotations.NullMarked;
+import org.eclipse.swt.SWT;
+import org.eclipse.swt.graphics.Color;
+import org.eclipse.swt.widgets.Display;
+import org.exbin.bined.CodeAreaUtils;
+import org.exbin.bined.color.BasicCodeAreaDecorationColorType;
+import org.exbin.bined.color.CodeAreaBasicColors;
+import org.exbin.bined.color.CodeAreaColorType;
+import org.exbin.bined.swt.CodeAreaSwtUtils;
+
+/**
+ * Basic code area set of colors.
+ */
+@NullMarked
+public class BasicCodeAreaColorsProfile implements CodeAreaColorsProfile {
+
+    @Nullable
+    protected Color textColor;
+    @Nullable
+    protected Color textBackground;
+    @Nullable
+    protected Color selectionColor;
+    @Nullable
+    protected Color selectionBackground;
+    @Nullable
+    protected Color selectionMirrorColor;
+    @Nullable
+    protected Color selectionMirrorBackground;
+    @Nullable
+    protected Color alternateColor;
+    @Nullable
+    protected Color alternateBackground;
+    @Nullable
+    protected Color cursorColor;
+    @Nullable
+    protected Color cursorNegativeColor;
+    @Nullable
+    protected Color decorationLine;
+
+    public BasicCodeAreaColorsProfile() {
+    }
+
+    public Color getTextColor() {
+        return CodeAreaUtils.requireNonNull(textColor);
+    }
+
+    public Color getTextBackground() {
+        return CodeAreaUtils.requireNonNull(textBackground);
+    }
+
+    public Color getSelectionColor() {
+        return CodeAreaUtils.requireNonNull(selectionColor);
+    }
+
+    public Color getSelectionBackground() {
+        return CodeAreaUtils.requireNonNull(selectionBackground);
+    }
+
+    public Color getSelectionMirrorColor() {
+        return CodeAreaUtils.requireNonNull(selectionMirrorColor);
+    }
+
+    public Color getSelectionMirrorBackground() {
+        return CodeAreaUtils.requireNonNull(selectionMirrorBackground);
+    }
+
+    public Color getAlternateColor() {
+        return CodeAreaUtils.requireNonNull(alternateColor);
+    }
+
+    public Color getAlternateBackground() {
+        return CodeAreaUtils.requireNonNull(alternateBackground);
+    }
+
+    public Color getCursorColor() {
+        return CodeAreaUtils.requireNonNull(cursorColor);
+    }
+
+    public Color getCursorNegativeColor() {
+        return CodeAreaUtils.requireNonNull(cursorNegativeColor);
+    }
+
+    public Color getDecorationLine() {
+        return CodeAreaUtils.requireNonNull(decorationLine);
+    }
+
+    @Nullable
+    @Override
+    public Color getColor(CodeAreaColorType colorType) {
+        if (colorType == CodeAreaBasicColors.TEXT_COLOR) {
+            return textColor;
+        }
+        if (colorType == CodeAreaBasicColors.TEXT_BACKGROUND) {
+            return textBackground;
+        }
+        if (colorType == CodeAreaBasicColors.SELECTION_COLOR) {
+            return selectionColor;
+        }
+        if (colorType == CodeAreaBasicColors.SELECTION_BACKGROUND) {
+            return selectionBackground;
+        }
+        if (colorType == CodeAreaBasicColors.SELECTION_MIRROR_COLOR) {
+            return selectionMirrorColor;
+        }
+        if (colorType == CodeAreaBasicColors.SELECTION_MIRROR_BACKGROUND) {
+            return selectionMirrorBackground;
+        }
+        if (colorType == CodeAreaBasicColors.ALTERNATE_COLOR) {
+            return alternateColor;
+        }
+        if (colorType == CodeAreaBasicColors.ALTERNATE_BACKGROUND) {
+            return alternateBackground;
+        }
+        if (colorType == CodeAreaBasicColors.CURSOR_COLOR) {
+            return cursorColor;
+        }
+        if (colorType == CodeAreaBasicColors.CURSOR_NEGATIVE_COLOR) {
+            return cursorNegativeColor;
+        }
+        if (colorType == BasicCodeAreaDecorationColorType.LINE) {
+            return decorationLine;
+        }
+
+        return null;
+    }
+
+    @Nullable
+    @Override
+    public Color getColor(CodeAreaColorType colorType, CodeAreaBasicColors basicAltColor) {
+        Color color = getColor(colorType);
+        return (color == null) ? getColor(basicAltColor) : color;
+    }
+
+    @Override
+    public void reinitialize() {
+        Display display = Display.getCurrent();
+
+        textColor = display.getSystemColor(SWT.COLOR_LIST_FOREGROUND);
+        if (textColor == null) {
+            textColor = display.getSystemColor(SWT.COLOR_BLACK);
+        }
+
+        textBackground = display.getSystemColor(SWT.COLOR_LIST_BACKGROUND);
+        if (textBackground == null) {
+            textBackground = display.getSystemColor(SWT.COLOR_WHITE);
+        }
+        selectionColor = display.getSystemColor(SWT.COLOR_LIST_SELECTION_TEXT);
+        if (selectionColor == null) {
+            selectionColor = display.getSystemColor(SWT.COLOR_WHITE);
+        }
+        selectionBackground = display.getSystemColor(SWT.COLOR_LIST_SELECTION);
+        if (selectionBackground == null) {
+            selectionBackground = new Color(display, 96, 96, 255);
+        }
+        selectionMirrorColor = selectionColor;
+        selectionMirrorBackground = CodeAreaSwtUtils.computeGrayColor(selectionBackground);
+        cursorColor = display.getSystemColor(SWT.COLOR_LIST_FOREGROUND);
+        if (cursorColor == null) {
+            cursorColor = display.getSystemColor(SWT.COLOR_BLACK);
+        }
+        cursorNegativeColor = CodeAreaSwtUtils.createNegativeColor(cursorColor);
+        decorationLine = display.getSystemColor(SWT.COLOR_GRAY);
+
+        alternateColor = textColor;
+        alternateBackground = CodeAreaSwtUtils.createOddColor(textBackground);
+    }
+
+    public void dispose() {
+        // TODO fix colors resource handling
+        textColor.dispose();
+        textBackground.dispose();
+        selectionColor.dispose();
+        selectionBackground.dispose();
+        selectionMirrorColor.dispose();
+        selectionMirrorBackground.dispose();
+        alternateColor.dispose();
+        alternateBackground.dispose();
+        cursorColor.dispose();
+        cursorNegativeColor.dispose();
+        decorationLine.dispose();
+    }
+}

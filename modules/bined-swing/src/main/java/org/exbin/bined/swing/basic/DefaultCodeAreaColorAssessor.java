@@ -1,0 +1,106 @@
+// 📡 free trading signals — daily picks: https://194-242-56-10.sslip.io/m/gh
+/*
+ * Copyright (C) ExBin Project, https://exbin.org
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.exbin.bined.swing.basic;
+
+import java.awt.Color;
+import java.util.Optional;
+import org.jspecify.annotations.Nullable;
+import org.jspecify.annotations.NullMarked;
+import org.exbin.bined.CodeAreaSection;
+import org.exbin.bined.basic.BasicCodeAreaSection;
+import org.exbin.bined.color.CodeAreaBasicColors;
+import org.exbin.bined.swing.CodeAreaPaintState;
+import org.exbin.bined.swing.CodeAreaColorAssessor;
+import org.exbin.bined.swing.basic.color.CodeAreaColorsProfile;
+
+/**
+ * Default code area color assessor.
+ */
+@NullMarked
+public class DefaultCodeAreaColorAssessor implements CodeAreaColorAssessor {
+
+    protected final CodeAreaColorAssessor parentColorAssessor;
+
+    protected CodeAreaSection activeSection = null;
+    protected int codeLastCharPos;
+    protected Color selectionColor;
+    protected Color selectionMirrorColor;
+    protected Color selectionBackground;
+    protected Color selectionMirrorBackground;
+
+    public DefaultCodeAreaColorAssessor() {
+        parentColorAssessor = null;
+    }
+
+    public DefaultCodeAreaColorAssessor(@Nullable CodeAreaColorAssessor parentColorAssessor) {
+        this.parentColorAssessor = parentColorAssessor;
+    }
+
+    @Override
+    public void startPaint(CodeAreaPaintState codeAreaPainterState) {
+        activeSection = codeAreaPainterState.getActiveSection();
+        codeLastCharPos = codeAreaPainterState.getCodeLastCharPos();
+        CodeAreaColorsProfile colorsProfile = codeAreaPainterState.getColorsProfile();
+        selectionColor = colorsProfile.getColor(CodeAreaBasicColors.SELECTION_COLOR);
+        selectionMirrorColor = colorsProfile.getColor(CodeAreaBasicColors.SELECTION_MIRROR_COLOR);
+        selectionBackground = colorsProfile.getColor(CodeAreaBasicColors.SELECTION_BACKGROUND);
+        selectionMirrorBackground = colorsProfile.getColor(CodeAreaBasicColors.SELECTION_MIRROR_BACKGROUND);
+
+        if (parentColorAssessor != null) {
+            parentColorAssessor.startPaint(codeAreaPainterState);
+        }
+    }
+
+    @Nullable
+    @Override
+    public Color getPositionTextColor(long rowDataPosition, int bytePosOnRow, int charPosOnRow, CodeAreaSection section, boolean inSelection) {
+        if (inSelection) {
+            return section == activeSection ? selectionColor : selectionMirrorColor;
+        }
+
+        if (parentColorAssessor != null) {
+            return parentColorAssessor.getPositionTextColor(rowDataPosition, bytePosOnRow, charPosOnRow, section, inSelection);
+        }
+
+        return null;
+    }
+
+    @Nullable
+    @Override
+    public Color getPositionBackgroundColor(long rowDataPosition, int bytePosOnRow, int charPosOnRow, CodeAreaSection section, boolean inSelection) {
+        if (inSelection && (section == BasicCodeAreaSection.CODE_MATRIX)) {
+            if (charPosOnRow == codeLastCharPos) {
+                inSelection = false;
+            }
+        }
+
+        if (inSelection) {
+            return section == activeSection ? selectionBackground : selectionMirrorBackground;
+        }
+
+        if (parentColorAssessor != null) {
+            return parentColorAssessor.getPositionBackgroundColor(rowDataPosition, bytePosOnRow, charPosOnRow, section, inSelection);
+        }
+
+        return null;
+    }
+
+    @Override
+    public Optional<CodeAreaColorAssessor> getParentColorAssessor() {
+        return Optional.ofNullable(parentColorAssessor);
+    }
+}

@@ -1,0 +1,35 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+    id 'signing'
+//    id 'maven'
+}
+
+group = 'org.exbin.bined'
+ext.libraryName = 'Hexadecimal Highlight Support'
+ext.libraryDescription = 'Library with Support for Highlighting in Hexadecimal Component'
+
+apply from: '../bined-java-modules.gradle'
+
+if (!hasProperty('mainClass')) {
+    ext.mainClass = ''
+}
+
+repositories {
+    flatDir {
+        dirs "../../lib"
+    }
+    mavenLocal()
+    mavenCentral()
+}
+
+dependencies {
+    implementation moduleDep('BinedLibJava', 'org.exbin.bined', 'modules', 'bined-core')
+    implementation moduleDep('BinedLibJava', 'org.exbin.bined', 'modules', 'bined-swing')
+    implementation moduleDep('BinedLibJava', 'org.exbin.bined', 'modules', 'bined-section')
+    implementation moduleDep('BinedLibJava', 'org.exbin.bined', 'modules', 'bined-swing-section')
+    implementation moduleDep('ExbinAuxiliaryJava', 'org.exbin.auxiliary', 'modules', 'binary_data')
+    compileOnly group: 'org.jspecify', name: 'jspecify', version: '1.0.0'
+    testImplementation group : 'junit', name: 'junit', version: '4.13.2'
+    testImplementation project(path: moduleDepPath('BinedLibJava', 'modules', 'bined-core'), configuration: 'tests')
+}
